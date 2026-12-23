@@ -10,6 +10,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "node prisma/seed.js",
+    "simulator": "node src/simulator/simulator.js",
     "test": "node --test"
   },
   "dependencies": {

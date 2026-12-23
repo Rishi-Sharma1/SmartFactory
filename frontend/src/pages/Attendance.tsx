@@ -5,10 +5,8 @@ import {
   AlertCircle,
   Users,
   Download,
-  Search,
   Check,
   X,
-  Edit2,
   Calendar,
   Lock,
   ListFilter,
@@ -47,8 +45,8 @@ export const Attendance: React.FC = () => {
   const [selectedRegister, setSelectedRegister] = useState<any | null>(null);
 
   // Filters
-  const [search, setSearch] = useState('');
-  const [selectedShift, setSelectedShift] = useState<'All' | 'Morning' | 'Afternoon' | 'Night'>('All');
+  const [search, _setSearch] = useState('');
+  const [selectedShift, _setSelectedShift] = useState<'All' | 'Morning' | 'Afternoon' | 'Night'>('All');
 
   // Override Modal
   const [overrideWorker, setOverrideWorker] = useState<ShiftWorker | null>(null);
@@ -180,18 +178,7 @@ export const Attendance: React.FC = () => {
     document.body.removeChild(link);
   };
 
-  const getStatusBadge = (status: AttendanceStatus) => {
-    switch (status) {
-      case 'PRESENT':
-        return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
-      case 'LATE':
-        return 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
-      case 'ABSENT':
-        return 'bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800';
-      case 'ON_LEAVE':
-        return 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800';
-    }
-  };
+
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-12">

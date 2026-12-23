@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  Factory,
   Check,
   AlertCircle,
   Loader2,

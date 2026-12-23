@@ -1,0 +1,34 @@
+{
+  "trained_at": "2026-12-08T19:57:50.366854+00:00",
+  "source_file": "C:\\Programs\\SmartFactory\\data\\factory_analysis.xlsx",
+  "feature_names": [
+    "type_encoded",
+    "air_temp_k",
+    "process_temp_k",
+    "rot_speed_rpm",
+    "torque_nm",
+    "tool_wear_min",
+    "temp_diff_k",
+    "power_w",
+    "torque_tool_interaction"
+  ],
+  "metrics": {
+    "total_rows": 10000,
+    "failure_rows": 339,
+    "healthy_rows": 9661,
+    "optimal_threshold": 0.8,
+    "holdout_accuracy": 0.9905,
+    "holdout_precision": 0.8889,
+    "holdout_recall": 0.8235,
+    "holdout_f1": 0.855,
+    "holdout_roc_auc": 0.9784,
+    "failure_mode_classes": [
+      "Heat Dissipation Failure",
+      "Overstrain Failure",
+      "Power Failure",
+      "Tool Wear Failure"
+    ],
+    "failure_mode_rows": 330,
+    "failure_mode_cv_accuracy": 0.9667
+  }
+}

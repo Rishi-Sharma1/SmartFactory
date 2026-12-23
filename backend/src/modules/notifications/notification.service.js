@@ -34,6 +34,11 @@ export const getAlertConfig = async (factoryId) => {
         productionThresholdPct: 80,
         rejectionThresholdPct: 5,
         machineIdleMinutes: 30,
+        tempMaxThreshold: 85.0,
+        vibMaxThreshold: 5.0,
+        rpmMinThreshold: 800.0,
+        rpmMaxThreshold: 3000.0,
+        alertCooldownMinutes: 10,
       },
     });
   }
@@ -47,6 +52,14 @@ export const updateAlertConfig = async (factoryId, data) => {
     update: data,
     create: {
       factoryId,
+      productionThresholdPct: 80,
+      rejectionThresholdPct: 5,
+      machineIdleMinutes: 30,
+      tempMaxThreshold: 85.0,
+      vibMaxThreshold: 5.0,
+      rpmMinThreshold: 800.0,
+      rpmMaxThreshold: 3000.0,
+      alertCooldownMinutes: 10,
       ...data,
     },
   });

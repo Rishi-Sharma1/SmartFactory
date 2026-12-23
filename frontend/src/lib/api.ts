@@ -165,7 +165,31 @@ export const notificationApi = {
     productionThresholdPct?: number;
     rejectionThresholdPct?: number;
     machineIdleMinutes?: number;
+    tempMaxThreshold?: number;
+    vibMaxThreshold?: number;
+    rpmMinThreshold?: number;
+    rpmMaxThreshold?: number;
+    alertCooldownMinutes?: number;
   }) => api.put('/notifications/config', data),
+};
+
+export interface TabularDiagnosticInput {
+  machine_id: string;
+  type: 'L' | 'M' | 'H';
+  air_temp_k: number;
+  process_temp_k: number;
+  rot_speed_rpm: number;
+  torque_nm: number;
+  tool_wear_min: number;
+}
+
+export const telemetryApi = {
+  getMachineTelemetry: (machineId: string, limit: number = 30) =>
+    api.get(`/telemetry/machine/${machineId}`, { params: { limit } }),
+  getMachineHealth: (machineId: string) =>
+    api.get(`/telemetry/machine/${machineId}/health`),
+  diagnoseFailureMode: (records: TabularDiagnosticInput[]) =>
+    api.post('/telemetry/diagnose', { records }),
 };
 
 export const reportApi = {

@@ -11,6 +11,8 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRES: z.string().default('7d'),
   GEMINI_API_KEY: z.string().optional(),
   CLIENT_URL: z.string().default('http://localhost:5173'),
+  SIMULATOR_API_KEY: z.string().default('smart_factory_sim_secret_key_2026'),
+  ML_SERVICE_URL: z.string().default('http://localhost:8002'),
   PORT: z.string().transform((val) => parseInt(val, 10)).default('4000'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });

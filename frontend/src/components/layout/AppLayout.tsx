@@ -6,8 +6,10 @@ import { ToastContainer } from './ToastContainer';
 import { CommandPalette } from '../dashboard/CommandPalette';
 import { KeyboardShortcutsModal } from '../dashboard/KeyboardShortcutsModal';
 import { useUiStore } from '../../store/ui.store';
+import { useSocket } from '../../hooks/useSocket';
 
 export const AppLayout = () => {
+  useSocket();
   const navigate = useNavigate();
   const {
     isMobileDrawerOpen,

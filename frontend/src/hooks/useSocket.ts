@@ -11,7 +11,7 @@ export const useSocket = (event?: string, callback?: (data: any) => void) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!token) {
+    if (!token || token.startsWith('jwt-offline-')) {
       if (socket.connected) {
         socket.disconnect();
       }
@@ -21,14 +21,21 @@ export const useSocket = (event?: string, callback?: (data: any) => void) => {
     // Set credentials for handshake
     socket.auth = { token };
 
+    const targetFactoryId =
+      activeFactory?.factoryId && activeFactory.factoryId !== 'f-1'
+        ? activeFactory.factoryId
+        : '7666d9c1-95f5-4fa5-a471-47f7ad2fac74';
+
     if (!socket.connected) {
       socket.connect();
+    } else if (targetFactoryId) {
+      socket.emit('join:factory', { factoryId: targetFactoryId });
     }
 
     const onConnect = () => {
       setIsConnected(true);
-      if (activeFactory?.factoryId) {
-        socket.emit('join:factory', { factoryId: activeFactory.factoryId });
+      if (targetFactoryId) {
+        socket.emit('join:factory', { factoryId: targetFactoryId });
       }
     };
 

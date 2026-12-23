@@ -1,0 +1,65 @@
+{
+  "trained_at": "2026-12-08T14:20:34.906081+00:00",
+  "source": "postgres",
+  "window_size": 12,
+  "step_size": 3,
+  "models": [
+    "CNC Milling",
+    "Injection Molding",
+    "Hydraulic Press",
+    "DEFAULT"
+  ],
+  "feature_names": [
+    "temp_mean",
+    "temp_std",
+    "temp_slope",
+    "temp_range",
+    "vib_mean",
+    "vib_std",
+    "vib_slope",
+    "vib_crest",
+    "rpm_mean",
+    "rpm_std",
+    "vib_rpm_ratio",
+    "temp_baseline_z",
+    "vib_baseline_z"
+  ],
+  "normalized_feature_names": [
+    "temp_baseline_z",
+    "temp_std",
+    "temp_slope",
+    "temp_range",
+    "vib_baseline_z",
+    "vib_std",
+    "vib_slope",
+    "vib_crest",
+    "rpm_std",
+    "vib_rpm_ratio"
+  ],
+  "metrics": {
+    "CNC Milling": {
+      "healthy_windows": 414,
+      "degrading_windows": 90,
+      "rul_cv_mae_hours": 0.0641,
+      "supplemented_with_synthetic": false
+    },
+    "Injection Molding": {
+      "healthy_windows": 2736,
+      "degrading_windows": 2041,
+      "rul_cv_mae_hours": 0.0789,
+      "supplemented_with_synthetic": true
+    },
+    "Hydraulic Press": {
+      "healthy_windows": 2320,
+      "degrading_windows": 2390,
+      "rul_cv_mae_hours": 0.0799,
+      "supplemented_with_synthetic": true
+    },
+    "DEFAULT": {
+      "healthy_windows": 6251,
+      "degrading_windows": 5076,
+      "rul_cv_mae_hours": 0.1203,
+      "supplemented_with_synthetic": false
+    }
+  }
+}

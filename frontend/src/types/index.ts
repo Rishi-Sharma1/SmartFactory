@@ -77,6 +77,7 @@ export interface WorkerAttendanceDay {
 
 export interface ShiftWorker {
   id: string;
+  userId?: string;
   factoryId: string;
   name: string;
   role: string;
@@ -93,9 +94,12 @@ export interface ProductionLine {
   factoryId: string;
   name: string;
   target: number;
+  targetUnits?: number;
   hasTarget?: boolean;
   produced: number;
+  unitsProduced?: number;
   rejects: number;
+  unitsRejected?: number;
   efficiency: number;
   status: 'Optimal' | 'Degraded' | 'Critical';
   operator?: string;

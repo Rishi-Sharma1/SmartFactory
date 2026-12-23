@@ -105,7 +105,7 @@ export const Reports: React.FC = () => {
     }
 
     if (Array.isArray(factoryLines) && factoryLines.length > 0) {
-      return factoryLines.map((fl) => ({
+      return factoryLines.map((fl: any) => ({
         line: fl.name,
         produced: fl.produced || fl.unitsProduced || 0,
         target: fl.target || fl.targetUnits || 0,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Sun,
@@ -28,6 +28,7 @@ import type { Theme } from '../store/theme.store';
 import { useUiStore } from '../store/ui.store';
 import type { DashboardDensity } from '../types/index';
 import { useAuthStore } from '../store/auth.store';
+import { notificationApi } from '../lib/api';
 import { factoryApi } from '../lib/api';
 import { useFactoryMembers } from '../hooks/useFactoryData';
 import { useQueryClient } from '@tanstack/react-query';
@@ -80,6 +81,48 @@ export const Settings: React.FC = () => {
     password: string;
     role: string;
   } | null>(null);
+
+  // Telemetry threshold state
+  const [tempMax, setTempMax] = useState(85.0);
+  const [vibMax, setVibMax] = useState(5.0);
+  const [rpmMin, setRpmMin] = useState(800);
+  const [rpmMax, setRpmMax] = useState(3000);
+  const [cooldownMins, setCooldownMins] = useState(10);
+  const [isSavingThresholds, setIsSavingThresholds] = useState(false);
+
+  useEffect(() => {
+    notificationApi
+      .getConfig()
+      .then((res) => {
+        if (res.data) {
+          if (res.data.tempMaxThreshold !== undefined) setTempMax(res.data.tempMaxThreshold);
+          if (res.data.vibMaxThreshold !== undefined) setVibMax(res.data.vibMaxThreshold);
+          if (res.data.rpmMinThreshold !== undefined) setRpmMin(res.data.rpmMinThreshold);
+          if (res.data.rpmMaxThreshold !== undefined) setRpmMax(res.data.rpmMaxThreshold);
+          if (res.data.alertCooldownMinutes !== undefined) setCooldownMins(res.data.alertCooldownMinutes);
+        }
+      })
+      .catch(() => {});
+  }, [activeFactory?.factoryId]);
+
+  const handleSaveTelemetryThresholds = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingThresholds(true);
+    try {
+      await notificationApi.updateConfig({
+        tempMaxThreshold: isNaN(tempMax) ? 85.0 : tempMax,
+        vibMaxThreshold: isNaN(vibMax) ? 5.0 : vibMax,
+        rpmMinThreshold: isNaN(rpmMin) ? 800 : rpmMin,
+        rpmMaxThreshold: isNaN(rpmMax) ? 3000 : rpmMax,
+        alertCooldownMinutes: isNaN(cooldownMins) ? 10 : cooldownMins,
+      });
+      pushToast('Telemetry alert thresholds & cooldown updated successfully', 'success');
+    } catch (err: any) {
+      pushToast(`Failed to update thresholds: ${err.response?.data?.error || err.message}`, 'error');
+    } finally {
+      setIsSavingThresholds(false);
+    }
+  };
 
   const handleGeneratePassword = () => {
     const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -408,6 +451,97 @@ export const Settings: React.FC = () => {
             );
           })}
         </div>
+      </section>
+
+      {/* Section 3.5: IoT Telemetry Thresholds & Alert Deduplication */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-2">
+          <Sliders className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            IoT Telemetry Thresholds & Alert Cooldown
+          </h2>
+        </div>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+          Set factory-wide upper/lower bounds for IoT sensor metrics and configure alert deduplication cooldown.
+        </p>
+
+        <form onSubmit={handleSaveTelemetryThresholds} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Max Temperature Limit (°C)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={tempMax}
+                onChange={(e) => setTempMax(parseFloat(e.target.value))}
+                className="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Max Vibration Limit (mm/s)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={vibMax}
+                onChange={(e) => setVibMax(parseFloat(e.target.value))}
+                className="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Min RPM Limit
+              </label>
+              <input
+                type="number"
+                value={rpmMin}
+                onChange={(e) => setRpmMin(parseInt(e.target.value, 10))}
+                className="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Max RPM Limit
+              </label>
+              <input
+                type="number"
+                value={rpmMax}
+                onChange={(e) => setRpmMax(parseInt(e.target.value, 10))}
+                className="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Alert Cooldown (Minutes)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="1440"
+                value={cooldownMins}
+                onChange={(e) => setCooldownMins(parseInt(e.target.value, 10))}
+                className="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSavingThresholds}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50"
+            >
+              {isSavingThresholds ? 'Saving Thresholds...' : 'Save Telemetry Limits'}
+            </button>
+          </div>
+        </form>
       </section>
 
       {/* Section 4: Team & User Account Provisioning (Hierarchy Based) */}

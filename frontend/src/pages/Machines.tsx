@@ -3,8 +3,6 @@ import {
   Wrench,
   AlertTriangle,
   Activity,
-  Thermometer,
-  Radio,
   FileText,
   X,
   Check,
@@ -30,6 +28,8 @@ import type {
   TicketStatus,
 } from '../types/index';
 import clsx from 'clsx';
+import { TelemetryMetrics } from '../components/telemetry/TelemetryMetrics';
+import { FailureDiagnosticsModal } from '../components/telemetry/FailureDiagnosticsModal';
 
 export const Machines: React.FC = () => {
   const { activeFactory } = useAuthStore();
@@ -62,6 +62,7 @@ export const Machines: React.FC = () => {
 
   // Status transition state in logs modal
   const [ticketTransitionNotes, setTicketTransitionNotes] = useState('');
+  const [diagnosticsModalOpen, setDiagnosticsModalOpen] = useState(false);
 
   const machineList = machines || [];
 
@@ -182,6 +183,14 @@ export const Machines: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setDiagnosticsModalOpen(true)}
+            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
+          >
+            <Activity className="w-4 h-4" />
+            <span>ML Diagnostics</span>
+          </button>
           <button
             type="button"
             onClick={() => setReportModalOpen(true)}
@@ -317,38 +326,8 @@ export const Machines: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Telemetry Metrics */}
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                    <div className="bg-slate-50 dark:bg-slate-950/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <Thermometer className="w-3.5 h-3.5 text-amber-500" />
-                        <span>Bearing Temp</span>
-                      </div>
-                      <p
-                        className={clsx(
-                          'font-mono font-bold text-sm mt-1',
-                          m.temperature > 80 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-200'
-                        )}
-                      >
-                        {m.temperature}°C
-                      </p>
-                    </div>
-
-                    <div className="bg-slate-50 dark:bg-slate-950/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        <Radio className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                        <span>Vibration</span>
-                      </div>
-                      <p
-                        className={clsx(
-                          'font-mono font-bold text-sm mt-1',
-                          m.vibration > 5.0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-200'
-                        )}
-                      >
-                        {m.vibration} mm/s
-                      </p>
-                    </div>
-                  </div>
+                  {/* Live Telemetry Node Metrics */}
+                  <TelemetryMetrics machineId={m.id} />
 
                   {/* Feature 3: 7-Day Efficiency Sparkline */}
                   <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -777,6 +756,11 @@ export const Machines: React.FC = () => {
           </div>
         </div>
       )}
+
+      <FailureDiagnosticsModal
+        isOpen={diagnosticsModalOpen}
+        onClose={() => setDiagnosticsModalOpen(false)}
+      />
     </div>
   );
 };
